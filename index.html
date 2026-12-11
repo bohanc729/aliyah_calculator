@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light only">
+<title>公司財務營運與阿利亞無人機協作效益試算系統</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  :root {
+    color-scheme: light only;
+    --navy: #1A365D;
+    --navy-light: #2B6CB0;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --text: #0F172A;
+    --muted: #475569;
+    --border: #CBD5E1;
+    --green-bg: #DCFCE7;
+    --green-txt: #166534;
+    --blue-bg: #EFF6FF;
+    --red-txt: #991B1B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+  header {
+    background: var(--navy);
+    color: #FFFFFF;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+  }
+  header h1 { font-size: 1.15rem; font-weight: 700; }
+  header p { font-size: 0.79rem; color: #CBD5E1; margin-top: 2px; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .export-btn {
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: 1.5px solid #34D399;
+    background: #059669;
+    color: #FFFFFF;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .export-btn:hover { background: #047857; }
+  .export-btn:disabled { opacity: 0.65; cursor: wait; }
+  .export-btn.secondary {
+    border-color: #93C5FD;
+    background: #1E40AF;
+  }
+  .export-btn.secondary:hover { background: #1D4ED8; }
+
+  .container {
+    max-width: 1400px;
+    margin: 20px auto;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 430px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) {
+    .container { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    margin-bottom: 16px;
+  }
+  .panel-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--navy);
+    border-bottom: 2px solid var(--blue-bg);
+    padding-bottom: 7px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--blue-bg);
+    color: var(--navy);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .form-group { margin-bottom: 10px; }
+  .form-group:last-child { margin-bottom: 0; }
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 4px;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .form-group small { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+  input[type="text"], select {
+    width: 100%;
+    padding: 6px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text);
+    background: #FFFFFF;
+  }
+  input::placeholder {
+    color: #94A3B8;
+    font-weight: 400;
+    font-size: 0.8rem;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--navy-light); box-shadow: 0 0 0 2px rgba(43,108,176,0.15); }
+
+  .input-with-unit {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #FFFFFF;
+    overflow: hidden;
+  }
+  .input-with-unit:focus-within {
+    border-color: var(--navy-light);
+    box-shadow: 0 0 0 2px rgba(43,108,176,0.15);
+  }
+  .input-with-unit input {
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    flex: 1;
+    min-width: 0;
+  }
+  .unit-addon {
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    background: #F1F5F9;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-left: 1px solid var(--border);
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .compact-inline-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .compact-inline-row label {
+    margin: 0 !important;
+    font-size: 0.79rem;
+    font-weight: 600;
+    color: #334155;
+    white-space: nowrap;
+  }
+  .compact-inline-row .input-with-unit {
+    width: 145px;
+    flex-shrink: 0;
+  }
+  .compact-inline-row .input-with-unit input {
+    padding: 5px 8px;
+    font-size: 0.84rem;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+  .grid-2 .form-group { margin-bottom: 0; }
+  .grid-row-spacer { margin-bottom: 10px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; align-items: end; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 820px) { .grid-4 { grid-template-columns: 1fr 1fr; } }
+
+  .aliyah-toggle-card {
+    background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+    border: 2px solid #3B82F6;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s ease;
+  }
+  .aliyah-toggle-card.active {
+    background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+    border-color: #059669;
+  }
+  .aliyah-toggle-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #1E3A8A;
+  }
+  .aliyah-toggle-card.active .aliyah-toggle-title { color: #065F46; }
+  .aliyah-toggle-desc {
+    font-size: 0.75rem;
+    color: #475569;
+    margin-top: 2px;
+  }
+  .toggle-pill {
+    padding: 6px 12px;
+    border-radius: 99px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    white-space: nowrap;
+    background: #1D4ED8;
+    color: #FFFFFF;
+  }
+  .aliyah-toggle-card.active .toggle-pill {
+    background: #059669;
+  }
+
+  .facade-box, .sub-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .sub-box-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.79rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .area-toggle-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #E2E8F0;
+    padding: 3px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    gap: 3px;
+  }
+  .area-toggle-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .area-toggle-btn.active {
+    background: #FFFFFF;
+    color: var(--navy);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+  }
+
+  .facade-row {
+    display: grid;
+    grid-template-columns: 56px 1fr 1fr 72px;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 0.8rem;
+  }
+  .facade-row:last-child { margin-bottom: 0; }
+  .facade-row label { margin: 0; font-weight: 700; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+  .facade-area { text-align: right; font-weight: 700; color: var(--navy); font-size: 0.78rem; }
+
+  .cf-subbox {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    margin-bottom: 9px;
+  }
+  .cf-subbox:last-child { margin-bottom: 0; }
+  .cf-subbox-title {
+    font-size: 0.79rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 12px;
+    border-top: 4px solid var(--navy);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .kpi-card.highlight { border-top-color: #16A34A; background: #F0FDF4; }
+  .kpi-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kpi-val {
+    font-size: clamp(1.08rem, 1.45vw, 1.3rem);
+    font-weight: 800;
+    color: var(--text);
+    margin: 5px 0;
+    white-space: nowrap;
+  }
+  .kpi-sub { font-size: 0.74rem; font-weight: 600; color: var(--green-txt); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th {
+    background: var(--navy);
+    color: #FFFFFF;
+    text-align: right;
+    padding: 9px 10px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  th:first-child { text-align: left; }
+  td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #E2E8F0;
+    text-align: right;
+    white-space: nowrap;
+  }
+  td:first-child { text-align: left; font-weight: 600; color: #1E293B; }
+  tr:nth-child(even) td { background: #F8FAFC; }
+  tr.row-strong td { font-weight: 700; background: var(--blue-bg); color: var(--navy); }
+  tr.row-highlight-green td { font-weight: 700; background: #F0FDF4; color: #166534; }
+  .pos { color: var(--green-txt); font-weight: 700; }
+  .neg { color: var(--red-txt); font-weight: 700; }
+
+  .gantt-row { margin-bottom: 14px; }
+  .gantt-header { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; gap: 8px; flex-wrap: wrap; }
+  .gantt-track {
+    display: flex;
+    height: 30px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #E2E8F0;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+  .gantt-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .seg-prep { background: #64748B; }
+  .seg-prep-aliyah { background: #3B82F6; }
+  .seg-exec { background: #D97706; }
+  .seg-exec-aliyah { background: #059669; }
+  .seg-spider-collab { background: #D97706; }
+  .seg-model-aliyah { background: #0D9488; }
+  .seg-rep { background: #475569; }
+  .seg-rep-aliyah { background: #1A365D; }
+  .seg-pay { background: #94A3B8; }
+
+  .overlap-note {
+    background: var(--blue-bg);
+    border-left: 4px solid var(--navy-light);
+    padding: 10px 12px;
+    font-size: 0.8rem;
+    color: #1E3A8A;
+    border-radius: 0 6px 6px 0;
+    margin-top: 10px;
+  }
+
+  .collab-only { display: none; }
+  body.collab-active .collab-only { display: block; }
+  body.collab-active tr.collab-only { display: table-row; }
+
+  .pdf-only-header {
+    display: none;
+    border-bottom: 2px solid #1A365D;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .pdf-only-header.show-for-pdf { display: block; }
+  .print-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+  .print-title-row h2 {
+    font-size: 1.25rem;
+    color: #1A365D;
+    font-weight: 800;
+  }
+  .print-title-row span {
+    font-size: 0.8rem;
+    color: #475569;
+  }
+  .print-param-summary {
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 0.78rem;
+    color: #1E293B;
+    line-height: 1.5;
+  }
+  .pdf-exporting .panel {
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+</style>
+</head>
+<body class="collab-active">
+
+<header>
+  <div>
+    <h1>公司財務營運與阿利亞無人機協作效益試算系統</h1>
+    <p>公司財務報表健檢 × 單案損益對照 × 彈性產能區間 × 收付款現金水位模擬</p>
+  </div>
+  <div class="header-actions">
+    <button type="button" id="btnExportPDF" class="export-btn secondary" title="直接下載正式 PDF 報表">下載 PDF 報表</button>
+    <button type="button" id="btnExportCSV" class="export-btn" title="下載可用 Excel 開啟的試算明細檔">匯出 Excel (.csv)</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- LEFT INPUT COLUMN -->
+  <div class="left-input-col">
+    <div class="panel">
+      <div class="panel-title">
+        <span>1. 公司營運與財務基準</span>
+        <span class="badge">財務底數</span>
+      </div>
+      <div class="form-group">
+        <label>專案主辦方／公司名稱（自動帶入全站報表）</label>
+        <input type="text" id="companyName" value="" placeholder="請輸入公司或專案主辦方名稱">
+      </div>
+
+      <div class="facade-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:0.8rem;font-weight:700;color:var(--navy);">建築面積與可飛範圍設定</span>
+          <label style="font-size:0.75rem;font-weight:600;cursor:pointer;margin:0;">
+            <input type="checkbox" id="useAreaCalc"> 依面積自動帶入報價
+          </label>
+        </div>
+
+        <div class="area-toggle-bar" role="tablist">
+          <button type="button" class="area-toggle-btn active" id="btnAreaDirect">直接輸入總面積</button>
+          <button type="button" class="area-toggle-btn" id="btnAreaFacades">計算各立面（四面勾選）</button>
+        </div>
+
+        <div id="facadeCalcGroup" style="display:none;">
+          <div class="facade-row" style="font-size:0.72rem;color:var(--muted);font-weight:700;">
+            <span>施作面</span><span>寬度 (m)</span><span>高度 (m)</span><span style="text-align:right;">面積</span>
+          </div>
+          <div class="facade-row">
+            <label><input type="checkbox" id="flyE" checked> 東面</label>
+            <input type="text" inputmode="decimal" class="num-input" id="wE" value="" placeholder="寬">
+            <input type="text" inputmode="decimal" class="num-input" id="hE" value="" placeholder="高">
+            <div class="facade-area" id="areaE">0 m²</div>
+          </div>
+          <div class="facade-row">
+            <label><input type="checkbox" id="flyW" checked> 西面</label>
+            <input type="text" inputmode="decimal" class="num-input" id="wW" value="" placeholder="寬">
+            <input type="text" inputmode="decimal" class="num-input" id="hW" value="" placeholder="高">
+            <div class="facade-area" id="areaW">0 m²</div>
+          </div>
+          <div class="facade-row">
+            <label><input type="checkbox" id="flyS" checked> 南面</label>
+            <input type="text" inputmode="decimal" class="num-input" id="wS" value="" placeholder="寬">
+            <input type="text" inputmode="decimal" class="num-input" id="hS" value="" placeholder="高">
+            <div class="facade-area" id="areaS">0 m²</div>
+          </div>
+          <div class="facade-row">
+            <label><input type="checkbox" id="flyN" checked> 北面</label>
+            <input type="text" inputmode="decimal" class="num-input" id="wN" value="" placeholder="寬">
+            <input type="text" inputmode="decimal" class="num-input" id="hN" value="" placeholder="高">
+            <div class="facade-area" id="areaN">0 m²</div>
+          </div>
+        </div>
+
+        <div id="directAreaGroup" class="grid-2" style="display:grid;margin-bottom:4px;">
+          <div class="form-group">
+            <label>整棟建築總面積</label>
+            <div class="input-with-unit">
+              <input type="text" inputmode="decimal" class="num-input" id="directTotalArea" value="" placeholder="輸入總面積">
+              <span class="unit-addon">m²</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>可安全飛行面積</label>
+            <div class="input-with-unit">
+              <input type="text" inputmode="decimal" class="num-input" id="directFlyArea" value="" placeholder="輸入可飛面積">
+              <span class="unit-addon">m²</span>
+            </div>
+          </div>
+        </div>
+
+        <small id="areaSummaryText">整棟總面積：0 m² ｜ 可飛面積：0 m² (100%)</small>
+      </div>
+
+      <div class="grid-2 grid-row-spacer">
+        <div class="form-group">
+          <label>單案對業主報價</label>
+          <div class="input-with-unit">
+            <input type="text" inputmode="decimal" class="num-input" id="clientQuote" value="" placeholder="未稅合約總價">
+            <span class="unit-addon">元</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>期初現金及約當現金</label>
+          <div class="input-with-unit">
+            <input type="text" inputmode="decimal" class="num-input" id="initCash" value="" placeholder="可用現金水位">
+            <span class="unit-addon">元</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>每月固定營業費用</label>
+          <div class="input-with-unit">
+            <input type="text" inputmode="decimal" class="num-input" id="monthlyFixed" value="" placeholder="房租/薪資/管銷">
+            <span class="unit-addon">元/月</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>全年有效工作天數</label>
+          <div class="input-with-unit">
+            <input type="text" inputmode="decimal" class="num-input" id="annualWorkDays" value="" placeholder="例如 250">
+            <span class="unit-addon">天/年</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>2. 傳統純蜘蛛人模式基準</span>
+        <span class="badge">原本模式</span>
+      </div>
+      <div class="form-group">
+        <label>蜘蛛人計價模式</label>
+        <select id="spiderPayMode">
+          <option value="daily">論天算日薪制（人數 × 日薪 × 天數）</option>
+          <option value="lump">包案／包段總價制</option>
+        </select>
+      </div>
+
+      <div id="spiderDailyInputs">
+        <div class="grid-2 grid-row-spacer">
+          <div class="form-group">
+            <label>編制人數</label>
+            <div class="input-with-unit">
+              <input type="text" inputmode="decimal" class="num-input" id="spiderCrew" value="" placeholder="施作人數">
+              <span class="unit-addon">人</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>單人日薪</label>
+            <div class="input-with-unit">
+              <input type="text" inputmode="decimal" class="num-input" id="spiderDayRate" value="" placeholder="每人每日工資">
+              <span class="unit-addon">元</span>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2 grid-row-spacer">
+          <div class="form-group">
+            <label>傳統施工天數</label>
+            <div class="input-with-unit">
+              <input type="text" inputmode="decimal" class="num-input" id="tradExecDays" value="" placeholder="現場施作天數">
+              <span class="unit-addon">天</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>傳統前置準備天數</label>
+            <div class="input-with-unit">
+              <input type="text" inputmode="decimal" class="num-input" id="tradPrepDays" value="" placeholder="吊具/排程準備">
+              <span class="unit-addon">天</span>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>傳統整理報告天數</label>
+            <div class="input-with-unit">
+              <input type="text" inputmode="decimal" class="num-input" id="tradReportDays" value="" placeholder="人工對照片彙整">
+              <span class="unit-addon">天</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>傳統蜘蛛人費用（自動換算）</label>
+            <div class="input-with-unit">
+              <input type="text" id="tradSpiderAutoShow" value="$0" readonly style="background:#F8FAFC;color:#475569;">
+              <span class="unit-addon">元</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="spiderLumpInput" style="display:none;">
+        <div class="grid-2 grid-row-spacer">
+          <div class="form-group">
+            <label>傳統包案總費用</label>
+            <div class="input-with-unit">
+              <input type="text" inputmode="decimal" class="num-input" id="tradSpiderLump" value="" placeholder="包案總支出">
+              <span class="unit-addon">元</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>傳統施工天數</label>
+            <div class="input-with-unit">
+              <input type="text" inputmode="decimal" class="num-input" id="tradExecDaysLump" value="" placeholder="現場施作天數">
+              <span class="unit-addon">天</span>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>傳統前置準備天數</label>
+            <div class="input-with-unit">
+              <input type="text" inputmode="decimal" class="num-input" id="tradPrepDaysLump" value="" placeholder="吊具/排程準備">
+              <span class="unit-addon">天</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>傳統整理報告天數</label>
+            <div class="input-with-unit">
+              <input type="text" inputmode="decimal" class="num-input" id="tradReportDaysLump" value="" placeholder="人工對照片彙整">
+              <span class="unit-addon">天</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="aliyah-toggle-card active" id="btnToggleAliyah" role="button" tabindex="0">
+      <div>
+        <div class="aliyah-toggle-title" id="aliyahToggleTitle">✓ 已加入阿利亞無人機協助</div>
+        <div class="aliyah-toggle-desc" id="aliyahToggleDesc">點擊可切換「僅看公司現況財報」或「展開阿利亞協作效益對比」</div>
+      </div>
+      <span class="toggle-pill" id="aliyahTogglePill">比較開啟中</span>
+    </div>
+
+    <div class="panel collab-only" id="aliyahPanel">
+      <div class="panel-title">
+        <span>3. 阿利亞無人機協作方案</span>
+        <span class="badge">自然合作模式</span>
+      </div>
+
+      <div class="grid-2 grid-row-spacer">
+        <div class="form-group">
+          <label>阿利亞技術服務報價</label>
+          <div class="input-with-unit">
+            <input type="text" inputmode="decimal" class="num-input" id="aliyahQuote" value="" placeholder="無人機技術費">
+            <span class="unit-addon">元</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>阿利亞飛行天數</label>
+          <div class="input-with-unit">
+            <input type="text" inputmode="decimal" class="num-input" id="aliyahFlyDays" value="" placeholder="外牆飛測天數">
+            <span class="unit-addon">天</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-box">
+        <div class="sub-box-header">
+          <span>蜘蛛人現場施作（精準打診／收尾）</span>
+          <label style="font-size:0.73rem;font-weight:600;cursor:pointer;margin:0;color:#334155;">
+            <input type="checkbox" id="autoCalcCollabSpider" checked> 依編制與日薪自動算收尾費
+          </label>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>蜘蛛人現場施作天數</label>
+            <div class="input-with-unit">
+              <input type="text" inputmode="decimal" class="num-input" id="collabSpiderDays" value="" placeholder="精準收尾天數">
+              <span class="unit-addon">天</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>蜘蛛人精準收尾費</label>
+            <div class="input-with-unit">
+              <input type="text" inputmode="decimal" class="num-input" id="collabSpiderCost" value="" placeholder="收尾外包費用">
+              <span class="unit-addon">元</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 grid-row-spacer">
+        <div class="form-group">
+          <label>前置空域天數</label>
+          <div class="input-with-unit">
+            <input type="text" inputmode="decimal" class="num-input" id="aliyahPrepDays" value="" placeholder="空域申請天數">
+            <span class="unit-addon">天</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>協作施工天數（飛行＋施作）</label>
+          <div class="input-with-unit">
+            <input type="text" id="collabExecDaysShow" value="0 天" readonly style="background:#F0FDF4;color:#166534;">
+            <span class="unit-addon">合計</span>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>協作報告天數</label>
+          <div class="input-with-unit">
+            <input type="text" inputmode="decimal" class="num-input" id="collabReportDays" value="" placeholder="依據3D模型彙整">
+            <span class="unit-addon">天</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>建模天數</label>
+          <div class="input-with-unit">
+            <input type="text" inputmode="decimal" class="num-input" id="aliyahModelDays" value="" placeholder="工作站運算天數">
+            <span class="unit-addon">天</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>4. 收錢與付款時間條件（現金流週轉）</span>
+        <span class="badge">週轉靈活度</span>
+      </div>
+
+      <div class="cf-subbox">
+        <div class="cf-subbox-title">
+          <span>① 業主端收款條件（公司收錢進帳）</span>
+        </div>
+        <div class="compact-inline-row">
+          <label for="clientReceivableDays">完案後入帳時間</label>
+          <div class="input-with-unit">
+            <input type="text" inputmode="decimal" class="num-input" id="clientReceivableDays" value="" placeholder="天數">
+            <span class="unit-addon">天後入帳</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="grid-3">
+            <div>
+              <small>前期（訂金）</small>
+              <div class="input-with-unit">
+                <input type="text" inputmode="decimal" class="num-input" id="clientPrePct" value="" placeholder="比例">
+                <span class="unit-addon">%</span>
+              </div>
+            </div>
+            <div>
+              <small>中期（完成）</small>
+              <div class="input-with-unit">
+                <input type="text" inputmode="decimal" class="num-input" id="clientMidPct" value="" placeholder="比例">
+                <span class="unit-addon">%</span>
+              </div>
+            </div>
+            <div>
+              <small>後期（尾款）</small>
+              <div class="input-with-unit">
+                <input type="text" inputmode="decimal" class="num-input" id="clientPostPct" value="" placeholder="比例">
+                <span class="unit-addon">%</span>
+              </div>
+            </div>
+          </div>
+          <small id="clientPctWarn"></small>
+        </div>
+      </div>
+
+      <div class="cf-subbox collab-only">
+        <div class="cf-subbox-title">
+          <span>② 阿利亞端付款條件（對阿利亞支出）</span>
+        </div>
+        <div class="compact-inline-row">
+          <label for="aliyahPayableDays">完案後付款時間</label>
+          <div class="input-with-unit">
+            <input type="text" inputmode="decimal" class="num-input" id="aliyahPayableDays" value="" placeholder="天數">
+            <span class="unit-addon">天後付款</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="grid-3">
+            <div>
+              <small>前期（啟動）</small>
+              <div class="input-with-unit">
+                <input type="text" inputmode="decimal" class="num-input" id="payPrePct" value="" placeholder="比例">
+                <span class="unit-addon">%</span>
+              </div>
+            </div>
+            <div>
+              <small>中期（飛測）</small>
+              <div class="input-with-unit">
+                <input type="text" inputmode="decimal" class="num-input" id="payMidPct" value="" placeholder="比例">
+                <span class="unit-addon">%</span>
+              </div>
+            </div>
+            <div>
+              <small>後期（完案）</small>
+              <div class="input-with-unit">
+                <input type="text" inputmode="decimal" class="num-input" id="payPostPct" value="" placeholder="比例">
+                <span class="unit-addon">%</span>
+              </div>
+            </div>
+          </div>
+          <small id="payPctWarn"></small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT OUTPUT COLUMN -->
+  <div id="reportExportArea">
+    <div class="pdf-only-header" id="pdfHeaderBox">
+      <div class="print-title-row">
+        <h2 id="printDocTitle">公司財務營運與阿利亞無人機協作效益試算報告</h2>
+        <span id="printDocMeta">製表日期：—</span>
+      </div>
+      <div class="print-param-summary" id="printParamSummary"></div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:18px;">
+      <div class="kpi-card highlight">
+        <div class="kpi-label" id="lblKpi1">單案實質毛利額</div>
+        <div class="kpi-val" id="kpiSingleGP">—</div>
+        <div class="kpi-sub" id="kpiSingleGPSub">請於左側輸入報價與成本</div>
+      </div>
+      <div class="kpi-card highlight">
+        <div class="kpi-label" id="lblKpi2">全年稅前淨利（80% 基準）</div>
+        <div class="kpi-val" id="kpiAnnualNet">—</div>
+        <div class="kpi-sub" id="kpiAnnualNetSub">請輸入固定營業費用與天數</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" id="lblKpi3">單案資金卡死天數</div>
+        <div class="kpi-val" id="kpiCashCycle">—</div>
+        <div class="kpi-sub" id="kpiCashCycleSub">請輸入收付款天數</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" id="lblKpi4">180 天最低現金水位</div>
+        <div class="kpi-val" id="kpiMinCash">—</div>
+        <div class="kpi-sub" id="kpiMinCashSub">請輸入期初現金與收付比例</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>一、 <span class="dyn-comp">合作夥伴</span> 公司現況損益表（原本模式基準線）</span>
+        <span class="badge">日 / 週 / 月 / 季 / 年</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>公司財務報表科目</th>
+              <th>每日 (1天)</th>
+              <th>每週 (5天)</th>
+              <th>每月 (約21天)</th>
+              <th>每季 (3個月)</th>
+              <th>每年 (工作日)</th>
+            </tr>
+          </thead>
+          <tbody id="baseFinBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel collab-only">
+      <div class="panel-title">
+        <span>二、 單案損益結構與工期對照（原本模式 vs. 阿利亞協作後）</span>
+        <span class="badge">單案結構拆解</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>單案評估項目</th>
+              <th>原本純蜘蛛人模式</th>
+              <th style="background:#166534;">阿利亞協作模式</th>
+              <th>單案增減差異</th>
+            </tr>
+          </thead>
+          <tbody id="singleCaseBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel collab-only">
+      <div class="panel-title">
+        <span>三、 導入阿利亞後「全年財務報表與案量躍進」（彈性產能區間）</span>
+        <span class="badge">0% / 40% / 80% / 100%</span>
+      </div>
+      <div class="table-wrap">
+        <table id="tierTable">
+          <thead>
+            <tr>
+              <th>年度財務報表項目（<span class="dyn-comp">合作夥伴</span>）</th>
+              <th>原本純蜘蛛人</th>
+              <th>0% 原案量不變<br><small style="font-weight:400;">(維持原接案數)</small></th>
+              <th>40% 保守磨合<br><small style="font-weight:400;">(天候/排程空窗)</small></th>
+              <th style="background:#166534;">80% 務實基準<br><small style="font-weight:400;">(常態穩定配合)</small></th>
+              <th>100% 理想滿載<br><small style="font-weight:400;">(無縫接軌上限)</small></th>
+            </tr>
+          </thead>
+          <tbody id="tierTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span id="cashPanelTitle">四、 未來 180 天（26 週）公司現金及約當現金水位模擬</span>
+        <span class="badge">現金流量表視角</span>
+      </div>
+      <div id="cashChartBox" style="width:100%;overflow-x:auto;"></div>
+      <div class="overlap-note" id="cashExplainText" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span id="ganttPanelTitle">五、 單案作業週期縮減與阿利亞 3D 建模平行示意圖</span>
+        <span class="badge">時間軸輔助圖</span>
+      </div>
+      <div id="ganttContainer"></div>
+      <div class="overlap-note" id="divisionText"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentAreaMode = 'direct';
+  let isCollabActive = true;
+  let lastExportSnapshot = null;
+  let calcTimer = null;
+
+  function toggleCollab() {
+    isCollabActive = !isCollabActive;
+    const card = document.getElementById('btnToggleAliyah');
+    const title = document.getElementById('aliyahToggleTitle');
+    const pill = document.getElementById('aliyahTogglePill');
+    if (isCollabActive) {
+      document.body.classList.add('collab-active');
+      card.classList.add('active');
+      title.textContent = '✓ 已加入阿利亞無人機協助';
+      pill.textContent = '比較開啟中';
+    } else {
+      document.body.classList.remove('collab-active');
+      card.classList.remove('active');
+      title.textContent = '＋ 加入阿利亞無人機協助（點擊展開比較）';
+      pill.textContent = '僅看現況';
+    }
+    requestCalc();
+  }
+
+  function setAreaMode(mode) {
+    currentAreaMode = mode;
+    if (mode === 'facades') {
+      document.getElementById('btnAreaFacades').classList.add('active');
+      document.getElementById('btnAreaDirect').classList.remove('active');
+      document.getElementById('facadeCalcGroup').style.display = 'block';
+      document.getElementById('directAreaGroup').style.display = 'none';
+    } else {
+      document.getElementById('btnAreaDirect').classList.add('active');
+      document.getElementById('btnAreaFacades').classList.remove('active');
+      document.getElementById('facadeCalcGroup').style.display = 'none';
+      document.getElementById('directAreaGroup').style.display = 'grid';
+    }
+    requestCalc();
+  }
+
+  function getNum(id) {
+    const el = document.getElementById(id);
+    if (!el) return 0;
+    const raw = String(el.value || '')
+      .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+      .replace(/[．。]/g, '.')
+      .replace(/,/g, '')
+      .trim();
+    const val = parseFloat(raw);
+    return isNaN(val) ? 0 : val;
+  }
+
+  function fmt(n) {
+    if (!isFinite(n) || isNaN(n)) return '$0';
+    const sign = n < 0 ? '-' : '';
+    return sign + '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
+  }
+
+  function requestCalc(triggerEl) {
+    clearTimeout(calcTimer);
+    calcTimer = setTimeout(() => runCloudCalc(triggerEl), 150);
+  }
+
+  async function runCloudCalc(triggerEl) {
+    const compName = document.getElementById('companyName').value.trim() || '合作夥伴';
+    document.querySelectorAll('.dyn-comp').forEach(el => el.textContent = compName);
+
+    const spiderPayMode = document.getElementById('spiderPayMode').value;
+    document.getElementById('spiderDailyInputs').style.display = spiderPayMode === 'daily' ? 'block' : 'none';
+    document.getElementById('spiderLumpInput').style.display = spiderPayMode === 'lump' ? 'block' : 'none';
+
+    let totalArea = 0, flyArea = 0;
+    if (currentAreaMode === 'facades') {
+      const dirs = ['E', 'W', 'S', 'N'];
+      dirs.forEach(d => {
+        const w = Math.max(0, getNum('w' + d));
+        const h = Math.max(0, getNum('h' + d));
+        const a = w * h;
+        document.getElementById('area' + d).textContent = a.toLocaleString() + ' m²';
+        totalArea += a;
+        if (document.getElementById('fly' + d).checked) flyArea += a;
+      });
+    } else {
+      totalArea = Math.max(0, getNum('directTotalArea'));
+      const rawFly = getNum('directFlyArea');
+      flyArea = rawFly > 0 ? Math.min(totalArea, rawFly) : totalArea;
+    }
+
+    const isEditingQuote = Boolean(triggerEl && (triggerEl.id === 'clientQuote' || triggerEl.id === 'aliyahQuote'));
+    const isEditingCollabCost = Boolean(triggerEl && triggerEl.id === 'collabSpiderCost');
+
+    const payload = {
+      totalArea,
+      flyArea,
+      useAreaCalc: document.getElementById('useAreaCalc').checked,
+      isEditingQuote,
+      clientQuote: getNum('clientQuote'),
+      initCash: getNum('initCash'),
+      monthlyFixed: getNum('monthlyFixed'),
+      annualWorkDays: getNum('annualWorkDays'),
+      spiderPayMode,
+      spiderCrew: getNum('spiderCrew'),
+      spiderDayRate: getNum('spiderDayRate'),
+      tradExecDays: spiderPayMode === 'daily' ? getNum('tradExecDays') : getNum('tradExecDaysLump'),
+      tradPrepDays: spiderPayMode === 'daily' ? getNum('tradPrepDays') : getNum('tradPrepDaysLump'),
+      tradReportDays: spiderPayMode === 'daily' ? getNum('tradReportDays') : getNum('tradReportDaysLump'),
+      tradSpiderLump: getNum('tradSpiderLump'),
+      aliyahQuote: getNum('aliyahQuote'),
+      aliyahFlyDays: getNum('aliyahFlyDays'),
+      collabSpiderDays: getNum('collabSpiderDays'),
+      collabSpiderCost: getNum('collabSpiderCost'),
+      autoCalcCollabSpider: document.getElementById('autoCalcCollabSpider').checked,
+      isEditingCollabCost,
+      aliyahPrepDays: getNum('aliyahPrepDays'),
+      collabReportDays: getNum('collabReportDays'),
+      aliyahModelDays: getNum('aliyahModelDays'),
+      clientReceivableDays: getNum('clientReceivableDays'),
+      clientPrePct: getNum('clientPrePct'),
+      clientMidPct: getNum('clientMidPct'),
+      clientPostPct: getNum('clientPostPct'),
+      aliyahPayableDays: getNum('aliyahPayableDays'),
+      payPrePct: getNum('payPrePct'),
+      payMidPct: getNum('payMidPct'),
+      payPostPct: getNum('payPostPct')
+    };
+
+    try {
+      const res = await fetch('/.netlify/functions/calculate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) return;
+      const d = await res.json();
+      renderUI(compName, d, isEditingQuote, isEditingCollabCost);
+    } catch (e) {
+      console.error('Calculation service error:', e);
+    }
+  }
+
+  function renderUI(compName, d, isEditingQuote, isEditingCollabCost) {
+    document.getElementById('areaSummaryText').textContent =
+      `整棟總面積：${d.totalArea.toLocaleString()} m² ｜ 可飛面積：${d.flyArea.toLocaleString()} m² (${Math.round(d.flyRatio * 100)}%)`;
+
+    if (document.getElementById('useAreaCalc').checked && d.totalArea > 0 && !isEditingQuote) {
+      document.getElementById('clientQuote').value = d.clientQuote;
+      document.getElementById('aliyahQuote').value = d.aliyahQuote;
+    }
+
+    if (document.getElementById('spiderPayMode').value === 'daily') {
+      document.getElementById('tradSpiderAutoShow').value = fmt(d.tradSpiderCost);
+    }
+
+    if (document.getElementById('autoCalcCollabSpider').checked && document.getElementById('spiderPayMode').value === 'daily' && !isEditingCollabCost) {
+      document.getElementById('collabSpiderCost').value = d.collabSpiderCost > 0 ? d.collabSpiderCost : '';
+    }
+
+    document.getElementById('collabExecDaysShow').value = `${d.collabExecDays} 天`;
+
+    const cWarnEl = document.getElementById('clientPctWarn');
+    if (d.cPctSum === 0) {
+      cWarnEl.textContent = '請輸入業主前／中／後收款比例（合計 100%）';
+    } else if (d.cPctSum !== 100) {
+      cWarnEl.innerHTML = `<span style="color:var(--red-txt);font-weight:700;">目前業主收款合計 ${d.cPctSum}%（建議調整為 100%）</span>`;
+    } else {
+      cWarnEl.textContent = `業主收款：簽約 ${d.cPre}% ／ 現場完成 ${d.cMid}% ／ 完案後 ${d.clientReceivableDays} 天收 ${d.cPost}%`;
+    }
+
+    const warnEl = document.getElementById('payPctWarn');
+    if (d.pctSum === 0) {
+      warnEl.textContent = '請輸入阿利亞前／中／後付款比例（合計 100%）';
+    } else if (d.pctSum !== 100) {
+      warnEl.innerHTML = `<span style="color:var(--red-txt);font-weight:700;">目前阿利亞付款合計 ${d.pctSum}%（建議調整為 100%）</span>`;
+    } else {
+      warnEl.textContent = `阿利亞付款：簽約 ${d.pPre}% ／ 飛測 ${d.pMid}% ／ 完案後 ${d.aliyahPayableDays} 天付 ${d.pPost}%`;
+    }
+
+    const base80 = d.tierResults[2];
+
+    if (isCollabActive) {
+      document.getElementById('lblKpi1').textContent = '單案營業毛利（協作後）';
+      document.getElementById('lblKpi2').textContent = '全年稅前淨利（80% 基準）';
+      document.getElementById('lblKpi3').textContent = '單案資金卡死天數';
+      document.getElementById('lblKpi4').textContent = '180 天最低現金水位';
+
+      const gpDiff = d.collabGP - d.tradGP;
+      document.getElementById('kpiSingleGP').textContent = fmt(d.collabGP);
+      document.getElementById('kpiSingleGPSub').textContent =
+        `毛利率 ${d.collabGM.toFixed(1)}%（比原本 ${gpDiff >= 0 ? '+' : ''}${fmt(gpDiff)}）`;
+
+      document.getElementById('kpiAnnualNet').textContent = fmt(base80.annNet);
+      const netDiff = base80.annNet - d.tradAnnualNet;
+      document.getElementById('kpiAnnualNetSub').textContent =
+        `純利率 ${base80.netMargin.toFixed(1)}%（比原本 ${netDiff >= 0 ? '+' : ''}${fmt(netDiff)}）`;
+
+      document.getElementById('kpiCashCycle').textContent = d.collabCashLockDays + ' 天';
+      const lockDiffText = d.savedLockDays > 0
+        ? `減少 ${d.savedLockDays} 天`
+        : (d.savedLockDays < 0 ? `增加 ${Math.abs(d.savedLockDays)} 天` : `持平 0 天`);
+      document.getElementById('kpiCashCycleSub').textContent =
+        `原本 ${d.tradCashLockDays} 天（${lockDiffText}）`;
+
+      document.getElementById('cashPanelTitle').textContent = '四、 未來 180 天（26 週）公司現金及約當現金水位模擬';
+      document.getElementById('ganttPanelTitle').textContent = '五、 單案作業週期縮減與阿利亞 3D 建模平行示意圖';
+    } else {
+      document.getElementById('lblKpi1').textContent = '單案營業毛利（現況基準）';
+      document.getElementById('lblKpi2').textContent = '全年稅前淨利（現況基準）';
+      document.getElementById('lblKpi3').textContent = '單案資金卡死天數';
+      document.getElementById('lblKpi4').textContent = '180 天最低現金水位';
+
+      document.getElementById('kpiSingleGP').textContent = fmt(d.tradGP);
+      document.getElementById('kpiSingleGPSub').textContent =
+        `單案毛利率 ${d.tradGM.toFixed(1)}%（日均毛利 ${fmt(d.tradDailyGP)}）`;
+
+      document.getElementById('kpiAnnualNet').textContent = fmt(d.tradAnnualNet);
+      const tradNetMargin = d.tradAnnualRev > 0 ? (d.tradAnnualNet / d.tradAnnualRev) * 100 : 0;
+      document.getElementById('kpiAnnualNetSub').textContent =
+        `全年總營收 ${fmt(d.tradAnnualRev)}（純利率 ${tradNetMargin.toFixed(1)}%）`;
+
+      document.getElementById('kpiCashCycle').textContent = d.tradCashLockDays + ' 天';
+      document.getElementById('kpiCashCycleSub').textContent =
+        `施工 ${d.tradExecDays} 天 ＋ 報告 ${d.tradReportDays} 天 ＋ 入帳 ${d.clientReceivableDays} 天`;
+
+      document.getElementById('cashPanelTitle').textContent = '二、 未來 180 天（26 週）公司現金及約當現金水位模擬';
+      document.getElementById('ganttPanelTitle').textContent = '三、 單案作業與收款時間軸示意圖';
+    }
+
+    document.getElementById('baseFinBody').innerHTML = `
+      <tr><td>可完成案量</td>${d.pCases.map(v => `<td>${v.toFixed(2)} 案</td>`).join('')}</tr>
+      <tr><td>營業收入（對業主合約總價）</td>${d.pRev.map(v => `<td>${fmt(v)}</td>`).join('')}</tr>
+      <tr><td>減：營業成本（直接外包施工費）</td>${d.pCost.map(v => `<td>-${fmt(v)}</td>`).join('')}</tr>
+      <tr class="row-strong"><td>營業毛利（案子直接賺到的錢）</td>${d.pGP.map(v => `<td>${fmt(v)}</td>`).join('')}</tr>
+      <tr><td>毛利率 (%)</td>${d.pCases.map(() => `<td>${d.tradGM.toFixed(1)}%</td>`).join('')}</tr>
+      <tr><td>減：固定營業費用（房租/薪資/管銷）</td>${d.pFixed.map(v => `<td>-${fmt(v)}</td>`).join('')}</tr>
+      <tr class="row-highlight-green"><td>稅前淨利（真正落袋純利）</td>${d.pNet.map(v => `<td class="${v >= 0 ? 'pos' : 'neg'}">${fmt(v)}</td>`).join('')}</tr>
+      <tr><td>稅前淨利率 (%)</td>${d.pNetMargin.map(v => `<td>${v.toFixed(1)}%</td>`).join('')}</tr>
+      <tr><td>每月損益兩平門檻（最少需接案數）</td><td colspan="5" style="text-align:left;color:var(--navy);">每月至少需完成 <strong>${d.breakEvenMonth.toFixed(1)} 案</strong> 才可打平固定營業費用</td></tr>
+    `;
+
+    const gpDiffSingle = d.collabGP - d.tradGP;
+    const gmDiffSingle = d.collabGM - d.tradGM;
+    const costDiffSingle = d.collabTotalCost - d.tradSpiderCost;
+    const dailyGpDiff = d.collabDailyGP - d.tradDailyGP;
+
+    document.getElementById('singleCaseBody').innerHTML = `
+      <tr>
+        <td>單案營業收入（對業主報價）</td>
+        <td>${fmt(d.clientQuote)}</td>
+        <td>${fmt(d.clientQuote)}</td>
+        <td>$0（維持不變）</td>
+      </tr>
+      <tr>
+        <td>單案營業成本明細</td>
+        <td>純蜘蛛人 ${fmt(d.tradSpiderCost)}</td>
+        <td>阿利亞 ${fmt(d.aliyahQuote)} ＋ 蜘蛛人收尾 ${fmt(d.collabSpiderCost)} ＝ <strong>${fmt(d.collabTotalCost)}</strong></td>
+        <td class="${costDiffSingle <= 0 ? 'pos' : 'neg'}">${costDiffSingle >= 0 ? '+' : ''}${fmt(costDiffSingle)}</td>
+      </tr>
+      <tr class="row-strong">
+        <td>單案營業毛利（直接賺到的錢）</td>
+        <td>${fmt(d.tradGP)}</td>
+        <td>${fmt(d.collabGP)}</td>
+        <td class="${gpDiffSingle >= 0 ? 'pos' : 'neg'}">${gpDiffSingle >= 0 ? '+' : ''}${fmt(gpDiffSingle)}</td>
+      </tr>
+      <tr>
+        <td>單案毛利率 (%)</td>
+        <td>${d.tradGM.toFixed(1)}%</td>
+        <td>${d.collabGM.toFixed(1)}%</td>
+        <td class="${gmDiffSingle >= 0 ? 'pos' : 'neg'}">${gmDiffSingle >= 0 ? '+' : ''}${gmDiffSingle.toFixed(1)}%</td>
+      </tr>
+      <tr>
+        <td>現場施工天數明細</td>
+        <td>純蜘蛛人 ${d.tradExecDays} 天</td>
+        <td>飛行 ${d.aliyahFlyDays} 天 ＋ 蜘蛛人施作 ${d.collabSpiderDays} 天 ＝ <strong>${d.collabExecDays} 天</strong></td>
+        <td class="pos">差 ${d.execDaysDiff.toFixed(1)} 天</td>
+      </tr>
+      <tr>
+        <td>整理報告天數（人工對照片 vs. 協作報告）</td>
+        <td>${d.tradReportDays} 天</td>
+        <td>${d.collabReportDays} 天</td>
+        <td class="pos">差 ${d.reportDaysDiff.toFixed(1)} 天</td>
+      </tr>
+      <tr>
+        <td>阿利亞工作站 3D 建模時間（我方後台執行）</td>
+        <td>0 天</td>
+        <td>${d.aliyahModelDays} 天</td>
+        <td>後台平行運算</td>
+      </tr>
+      <tr class="row-strong">
+        <td>單案實際投入合計（施工＋報告天數）</td>
+        <td>${d.tradActiveDays} 天</td>
+        <td>${d.collabActiveDays} 天</td>
+        <td class="pos">差 ${d.totalSavedDaysPerCase.toFixed(1)} 天</td>
+      </tr>
+      <tr class="row-highlight-green">
+        <td>每日施工毛利產值（單案毛利 ÷ 施工天數）</td>
+        <td>${fmt(d.tradDailyGP)} /天</td>
+        <td>${fmt(d.collabDailyGP)} /天</td>
+        <td class="${dailyGpDiff >= 0 ? 'pos' : 'neg'}">${dailyGpDiff >= 0 ? '+' : ''}${fmt(dailyGpDiff)} /天</td>
+      </tr>
+    `;
+
+    const rowsHtml = [
+      {
+        label: `全年可完成案量比較（${d.annualWorkDays} 工作天）`,
+        trad: `${d.tradCasesYear.toFixed(1)} 案`,
+        vals: d.tierResults.map(r => `<span class="pos">${r.casesYear.toFixed(1)} 案（+${r.extraCases.toFixed(1)} 案 / +${r.casesGrowthPct.toFixed(0)}%）</span>`),
+        strong: true
+      },
+      {
+        label: '全年營業收入（合約總進帳）',
+        trad: fmt(d.tradAnnualRev),
+        vals: d.tierResults.map(r => fmt(r.annRev))
+      },
+      {
+        label: '減：全年營業成本（直接外包施工費）',
+        trad: `-${fmt(d.tradAnnualCost)}`,
+        vals: d.tierResults.map(r => `-${fmt(r.annCost)}`)
+      },
+      {
+        label: `全年營業毛利總額（毛利率 ${d.collabGM.toFixed(1)}%）`,
+        trad: fmt(d.tradAnnualGP),
+        vals: d.tierResults.map(r => fmt(r.annGP)),
+        strong: true
+      },
+      {
+        label: '減：全年固定營業費用（房租/薪資/管銷）',
+        trad: `-${fmt(d.annualFixed)}`,
+        vals: d.tierResults.map(() => `-${fmt(d.annualFixed)}`)
+      },
+      {
+        label: '全年稅前淨利（真正落袋純利）',
+        trad: fmt(d.tradAnnualNet),
+        vals: d.tierResults.map(r => `<span class="${r.annNet >= 0 ? 'pos' : 'neg'}">${fmt(r.annNet)}</span>`),
+        green: true
+      },
+      {
+        label: '全年稅前淨利率 (%)',
+        trad: `${d.tradNetMargin.toFixed(1)}%`,
+        vals: d.tierResults.map(r => `${r.netMargin.toFixed(1)}%`)
+      },
+      {
+        label: '全年稅前淨利增減差距（vs 原本）',
+        trad: '基準線',
+        vals: d.tierResults.map(r => {
+          const diff = r.annNet - d.tradAnnualNet;
+          return `<span class="${diff >= 0 ? 'pos' : 'neg'}">${diff >= 0 ? '+' : ''}${fmt(diff)}</span>`;
+        }),
+        strong: true
+      }
+    ];
+
+    document.getElementById('tierTableBody').innerHTML = rowsHtml.map(row => `
+      <tr class="${row.green ? 'row-highlight-green' : (row.strong ? 'row-strong' : '')}">
+        <td>${row.label}</td>
+        <td>${row.trad}</td>
+        ${row.vals.map((v, idx) => `<td style="${idx === 2 ? 'background:#DCFCE7;font-weight:700;' : ''}">${v}</td>`).join('')}
+      </tr>
+    `).join('');
+
+    const tradTotalSpan = d.tradPrepDays + d.tradExecDays + d.tradReportDays + d.clientReceivableDays;
+    const collabTotalSpan = d.aliyahPrepDays + d.collabExecDays + d.aliyahModelDays + d.collabReportDays + d.clientReceivableDays;
+    const maxTotalSpan = Math.max(tradTotalSpan, isCollabActive ? collabTotalSpan : 0, 1);
+    const pct = v => (v <= 0 ? '0%' : Math.max(5, (v / maxTotalSpan) * 100).toFixed(1) + '%');
+
+    let ganttHtml = `
+      <div class="gantt-row">
+        <div class="gantt-header">
+          <span>原本純蜘蛛人模式（含入帳共 ${tradTotalSpan} 天）</span>
+          <span style="color:var(--muted);">現場＋人工整理報告佔用：${d.tradActiveDays} 天</span>
+        </div>
+        <div class="gantt-track">
+          ${d.tradPrepDays > 0 ? `<div class="gantt-seg seg-prep" style="width:${pct(d.tradPrepDays)}">前置 ${d.tradPrepDays}天</div>` : ''}
+          ${d.tradExecDays > 0 ? `<div class="gantt-seg seg-exec" style="width:${pct(d.tradExecDays)}">施工 ${d.tradExecDays}天</div>` : ''}
+          ${d.tradReportDays > 0 ? `<div class="gantt-seg seg-rep" style="width:${pct(d.tradReportDays)}">人工報告 ${d.tradReportDays}天</div>` : ''}
+          ${d.clientReceivableDays > 0 ? `<div class="gantt-seg seg-pay" style="width:${pct(d.clientReceivableDays)}">入帳 ${d.clientReceivableDays}天</div>` : ''}
+        </div>
+      </div>
+    `;
+
+    if (isCollabActive) {
+      ganttHtml += `
+        <div class="gantt-row">
+          <div class="gantt-header">
+            <span>導入阿利亞協作模式（含建模與入帳共 ${collabTotalSpan} 天）</span>
+            <span style="color:var(--green-txt);">實際投入合計：${d.collabActiveDays} 天（差 ${d.totalSavedDaysPerCase.toFixed(1)} 天）</span>
+          </div>
+          <div class="gantt-track">
+            ${d.aliyahPrepDays > 0 ? `<div class="gantt-seg seg-prep-aliyah" style="width:${pct(d.aliyahPrepDays)}">空域前置 ${d.aliyahPrepDays}天</div>` : ''}
+            ${d.aliyahFlyDays > 0 ? `<div class="gantt-seg seg-exec-aliyah" style="width:${pct(d.aliyahFlyDays)}">飛行 ${d.aliyahFlyDays}天</div>` : ''}
+            ${d.collabSpiderDays > 0 ? `<div class="gantt-seg seg-spider-collab" style="width:${pct(d.collabSpiderDays)}">蜘蛛人施作 ${d.collabSpiderDays}天</div>` : ''}
+            ${d.aliyahModelDays > 0 ? `<div class="gantt-seg seg-model-aliyah" style="width:${pct(d.aliyahModelDays)}">3D建模 ${d.aliyahModelDays}天</div>` : ''}
+            ${d.collabReportDays > 0 ? `<div class="gantt-seg seg-rep-aliyah" style="width:${pct(d.collabReportDays)}">協作報告 ${d.collabReportDays}天</div>` : ''}
+            ${d.clientReceivableDays > 0 ? `<div class="gantt-seg seg-pay" style="width:${pct(d.clientReceivableDays)}">入帳 ${d.clientReceivableDays}天</div>` : ''}
+          </div>
+        </div>
+      `;
+      document.getElementById('divisionText').innerHTML =
+        `<strong>分工與時間差核心：</strong>「空域前置 ${d.aliyahPrepDays} 天」與「阿利亞工作站 3D 建模時間（我方後台執行）<strong>${d.aliyahModelDays} 天</strong>」由阿利亞後台推進；<strong>${compName}</strong> 現場施工從 <strong>${d.tradExecDays} 天減為「飛行 ${d.aliyahFlyDays} 天 ＋ 蜘蛛人施作 ${d.collabSpiderDays} 天 ＝ ${d.collabExecDays} 天」（差 ${d.execDaysDiff.toFixed(1)} 天）</strong>，整理報告從 <strong>${d.tradReportDays} 天減為 ${d.collabReportDays} 天（差 ${d.reportDaysDiff.toFixed(1)} 天）</strong>，單案合計相差 <strong>${d.totalSavedDaysPerCase.toFixed(1)} 天</strong>。`;
+    } else {
+      document.getElementById('divisionText').innerHTML =
+        `<strong>現況作業週期摘要：</strong><strong>${compName}</strong> 目前單案現場施工需 <strong>${d.tradExecDays} 天</strong>、人工整理報告需 <strong>${d.tradReportDays} 天</strong>，單案實際投入合計 <strong>${d.tradActiveDays} 天</strong>（含前置與入帳全週期共 ${tradTotalSpan} 天）。點擊左側「＋ 加入阿利亞無人機協助」可立即展開單案損益對照與年度財報躍進分析。`;
+    }
+    document.getElementById('ganttContainer').innerHTML = ganttHtml;
+
+    const minTrad = Math.min(...d.tradCashArr);
+    const minCollab = Math.min(...d.collabCashArr);
+    const weeks = d.tradCashArr.length - 1;
+
+    if (isCollabActive) {
+      document.getElementById('kpiMinCash').textContent = fmt(minCollab);
+      const minDiff = minCollab - minTrad;
+      document.getElementById('kpiMinCashSub').textContent =
+        `原本最低 ${fmt(minTrad)}（${minDiff >= 0 ? '+' : ''}${fmt(minDiff)}）`;
+      document.getElementById('cashExplainText').innerHTML =
+        `<strong>週轉靈活度解析：</strong>依目前設定（業主完案 <strong>${d.clientReceivableDays} 天</strong>入帳、阿利亞含建模完案 <strong>${d.aliyahPayableDays} 天</strong>付款），原本模式 180 天內帳上最低現金水位為 <strong>${fmt(minTrad)}</strong>；導入阿利亞（80% 務實基準）後，最低現金水位為 <strong>${fmt(minCollab)}</strong>，第 26 週期末現金達 <strong>${fmt(d.collabCashArr[weeks])}</strong>。`;
+    } else {
+      document.getElementById('kpiMinCash').textContent = fmt(minTrad);
+      document.getElementById('kpiMinCashSub').textContent =
+        `第 26 週期末現金 ${fmt(d.tradCashArr[weeks])}`;
+      document.getElementById('cashExplainText').innerHTML =
+        `<strong>現況現金水位解析：</strong>依目前設定（期初現金 <strong>${fmt(d.initCash)}</strong>、業主完案 <strong>${d.clientReceivableDays} 天</strong>入帳），未來 180 天內帳上最低現金水位為 <strong>${fmt(minTrad)}</strong>，第 26 週期末現金為 <strong>${fmt(d.tradCashArr[weeks])}</strong>。`;
+    }
+
+    renderCashSVG(d.tradCashArr, d.collabCashArr, isCollabActive);
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+    document.getElementById('printDocTitle').textContent =
+      isCollabActive ? `${compName} — 公司財務營運與阿利亞無人機協作效益試算報告` : `${compName} — 公司專案財務營運健檢報告`;
+    document.getElementById('printDocMeta').textContent = `製表日期：${todayStr}`;
+    document.getElementById('printParamSummary').innerHTML =
+      `<strong>試算基準參數：</strong>單案對業主報價 ${fmt(d.clientQuote)} ｜ 期初現金 ${fmt(d.initCash)} ｜ 每月固定營業費用 ${fmt(d.monthlyFixed)} ｜ 全年有效工作日 ${d.annualWorkDays} 天 ｜ 傳統施工 ${d.tradExecDays} 天 / 整理報告 ${d.tradReportDays} 天（蜘蛛人成本 ${fmt(d.tradSpiderCost)}）` +
+      (isCollabActive
+        ? `<br><strong>阿利亞協作參數：</strong>阿利亞報價 ${fmt(d.aliyahQuote)}（飛行 ${d.aliyahFlyDays} 天）＋ 蜘蛛人現場施作 ${d.collabSpiderDays} 天（收尾費 ${fmt(d.collabSpiderCost)}）｜ 前置空域 ${d.aliyahPrepDays} 天 ｜ 建模時間 ${d.aliyahModelDays} 天 ｜ 協作報告 ${d.collabReportDays} 天 ｜ 業主完案 ${d.clientReceivableDays} 天入帳 / 阿利亞完案 ${d.aliyahPayableDays} 天付款`
+        : `<br><strong>收款條件：</strong>業主簽約 ${d.cPre}% / 完成 ${d.cMid}% / 完案 ${d.clientReceivableDays} 天後收 ${d.cPost}%`);
+
+    lastExportSnapshot = { todayStr, compName, isCollabActive, ...d };
+  }
+
+  function renderCashSVG(tradArr, collabArr, showCollab) {
+    const W = 760, H = 220, padL = 75, padR = 20, padT = 20, padB = 32;
+    const allVals = showCollab ? [...tradArr, ...collabArr, 0] : [...tradArr, 0];
+    const minV = Math.min(...allVals);
+    const maxV = Math.max(...allVals);
+    const span = Math.max(1, maxV - minV);
+
+    const xPos = i => padL + (i / (tradArr.length - 1)) * (W - padL - padR);
+    const yPos = v => padT + (1 - (v - minV) / span) * (H - padT - padB);
+
+    const tradPts = tradArr.map((v, i) => `${xPos(i).toFixed(1)},${yPos(v).toFixed(1)}`).join(' ');
+    const collabPts = collabArr.map((v, i) => `${xPos(i).toFixed(1)},${yPos(v).toFixed(1)}`).join(' ');
+    const zeroY = yPos(0).toFixed(1);
+
+    document.getElementById('cashChartBox').innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;max-height:240px;display:block;">
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" stroke="#EF4444" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="${padL - 8}" y="${padT + 8}" font-size="10" fill="#475569" text-anchor="end">${fmt(maxV)}</text>
+        <text x="${padL - 8}" y="${zeroY}" font-size="10" fill="#EF4444" text-anchor="end">$0</text>
+        <text x="${padL - 8}" y="${H - padB}" font-size="10" fill="#475569" text-anchor="end">${fmt(minV)}</text>
+        <text x="${padL}" y="${H - 10}" font-size="10" fill="#475569">第 0 週</text>
+        <text x="${xPos(13)}" y="${H - 10}" font-size="10" fill="#475569" text-anchor="middle">第 13 週 (90天)</text>
+        <text x="${W - padR}" y="${H - 10}" font-size="10" fill="#475569" text-anchor="end">第 26 週 (180天)</text>
+        <polyline fill="none" stroke="${showCollab ? '#94A3B8' : '#2563EB'}" stroke-width="${showCollab ? '2.5' : '3'}" points="${tradPts}"/>
+        ${showCollab ? `
+          <polyline fill="none" stroke="#16A34A" stroke-width="3" points="${collabPts}"/>
+          <rect x="${padL + 12}" y="${padT}" width="12" height="4" fill="#16A34A"/>
+          <text x="${padL + 30}" y="${padT + 6}" font-size="11" font-weight="bold" fill="#166534">導入阿利亞現金水位（80% 基準）</text>
+          <rect x="${padL + 230}" y="${padT}" width="12" height="4" fill="#94A3B8"/>
+          <text x="${padL + 248}" y="${padT + 6}" font-size="11" font-weight="bold" fill="#475569">原本純蜘蛛人現金水位</text>
+        ` : `
+          <rect x="${padL + 12}" y="${padT}" width="12" height="4" fill="#2563EB"/>
+          <text x="${padL + 30}" y="${padT + 6}" font-size="11" font-weight="bold" fill="#1E40AF">公司現況現金水位模擬曲線</text>
+        `}
+      </svg>
+    `;
+  }
+
+  async function downloadDirectPDF() {
+    const btn = document.getElementById('btnExportPDF');
+    const headerBox = document.getElementById('pdfHeaderBox');
+    const target = document.getElementById('reportExportArea');
+    const compName = (lastExportSnapshot && lastExportSnapshot.compName) || document.getElementById('companyName').value.trim() || '合作夥伴';
+    const todayStr = (lastExportSnapshot && lastExportSnapshot.todayStr) || new Date().toISOString().slice(0, 10);
+
+    btn.disabled = true;
+    btn.textContent = 'PDF 產生中...';
+    headerBox.classList.add('show-for-pdf');
+    target.classList.add('pdf-exporting');
+
+    const opt = {
+      margin: [8, 8, 8, 8],
+      filename: `${compName}_公司財務與協作效益報告_${todayStr}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, logging: false },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+      pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+    };
+
+    try {
+      await html2pdf().set(opt).from(target).save();
+    } finally {
+      headerBox.classList.remove('show-for-pdf');
+      target.classList.remove('pdf-exporting');
+      btn.disabled = false;
+      btn.textContent = '下載 PDF 報表';
+    }
+  }
+
+  function exportCSVReport() {
+    if (!lastExportSnapshot) return;
+    const s = lastExportSnapshot;
+    const esc = v => `"${String(v).replace(/"/g, '""')}"`;
+    const rows = [];
+
+    rows.push([`${s.compName} — 公司財務營運與阿利亞無人機協作效益試算報表`, `製表日期：${s.todayStr}`]);
+    rows.push([]);
+    rows.push(['【一、公司現況損益表（原本模式基準線）】']);
+    rows.push(['公司財務報表科目', '每日 (1天)', '每週 (5天)', '每月', '每季', '每年']);
+    rows.push(['可完成案量 (案)', ...s.pCases.map(v => v.toFixed(2))]);
+    rows.push(['營業收入 (元)', ...s.pRev.map(v => Math.round(v))]);
+    rows.push(['營業成本 (元)', ...s.pCost.map(v => Math.round(v))]);
+    rows.push(['營業毛利 (元)', ...s.pGP.map(v => Math.round(v))]);
+    rows.push(['毛利率 (%)', `${s.tradGM.toFixed(1)}%`, `${s.tradGM.toFixed(1)}%`, `${s.tradGM.toFixed(1)}%`, `${s.tradGM.toFixed(1)}%`, `${s.tradGM.toFixed(1)}%`]);
+    rows.push(['固定營業費用 (元)', ...s.pFixed.map(v => Math.round(v))]);
+    rows.push(['稅前淨利 (元)', ...s.pNet.map(v => Math.round(v))]);
+    rows.push(['稅前淨利率 (%)', ...s.pNetMargin.map(v => `${v.toFixed(1)}%`)]);
+    rows.push(['每月損益兩平最低案量 (案)', s.breakEvenMonth.toFixed(1)]);
+
+    if (s.isCollabActive) {
+      rows.push([]);
+      rows.push(['【二、單案損益結構與工期對照（原本模式 vs. 阿利亞協作後）】']);
+      rows.push(['單案評估項目', '原本純蜘蛛人模式', '阿利亞協作模式', '單案增減差異']);
+      rows.push(['單案營業收入 (元)', Math.round(s.clientQuote), Math.round(s.clientQuote), 0]);
+      rows.push(['單案營業成本 (元)', Math.round(s.tradSpiderCost), Math.round(s.collabTotalCost), Math.round(s.collabTotalCost - s.tradSpiderCost)]);
+      rows.push(['單案營業毛利額 (元)', Math.round(s.tradGP), Math.round(s.collabGP), Math.round(s.collabGP - s.tradGP)]);
+      rows.push(['單案毛利率 (%)', `${s.tradGM.toFixed(1)}%`, `${s.collabGM.toFixed(1)}%`, `${(s.collabGM - s.tradGM).toFixed(1)}%`]);
+      rows.push(['現場施工天數 (天)', s.tradExecDays, `${s.collabExecDays} (飛行 ${s.aliyahFlyDays} + 蜘蛛人施作 ${s.collabSpiderDays})`, `差 ${s.execDaysDiff.toFixed(1)} 天`]);
+      rows.push(['整理報告天數 (天)', s.tradReportDays, s.collabReportDays, `差 ${s.reportDaysDiff.toFixed(1)} 天`]);
+      rows.push(['阿利亞工作站 3D 建模時間（我方後台執行）', '0 天', `${s.aliyahModelDays} 天`, '後台平行運算']);
+      rows.push(['單案實際投入合計 (天)', s.tradActiveDays, s.collabActiveDays, `差 ${s.totalSavedDaysPerCase.toFixed(1)} 天`]);
+      rows.push(['每日施工毛利產值 (元/天)', Math.round(s.tradDailyGP), Math.round(s.collabDailyGP), Math.round(s.collabDailyGP - s.tradDailyGP)]);
+
+      rows.push([]);
+      rows.push(['【三、導入阿利亞後 全年財務報表與案量躍進】']);
+      rows.push(['年度財務報表項目', '原本純蜘蛛人', '0% 原案量不變', '40% 保守磨合', '80% 務實基準', '100% 理想滿載']);
+      rows.push([
+        '全年可完成案量比較',
+        `${s.tradCasesYear.toFixed(1)} 案`,
+        ...s.tierResults.map(r => `${r.casesYear.toFixed(1)} 案 (+${r.extraCases.toFixed(1)} 案)`)
+      ]);
+      rows.push(['全年總營業收入 (元)', Math.round(s.tradAnnualRev), ...s.tierResults.map(r => Math.round(r.annRev))]);
+      rows.push(['全年營業成本 (元)', Math.round(s.tradAnnualCost), ...s.tierResults.map(r => Math.round(r.annCost))]);
+      rows.push(['全年營業毛利總額 (元)', Math.round(s.tradAnnualGP), ...s.tierResults.map(r => Math.round(r.annGP))]);
+      rows.push(['全年固定營業費用 (元)', Math.round(s.annualFixed), ...s.tierResults.map(() => Math.round(s.annualFixed))]);
+      rows.push(['全年稅前淨利 (元)', Math.round(s.tradAnnualNet), ...s.tierResults.map(r => Math.round(r.annNet))]);
+      rows.push(['全年稅前淨利率 (%)', `${s.tradNetMargin.toFixed(1)}%`, ...s.tierResults.map(r => `${r.netMargin.toFixed(1)}%`)]);
+      rows.push(['全年稅前淨利增減差距 (元)', 0, ...s.tierResults.map(r => Math.round(r.annNet - s.tradAnnualNet))]);
+    }
+
+    rows.push([]);
+    rows.push(['【四、未來 180 天（26 週）現金水位模擬明細】']);
+    if (s.isCollabActive) {
+      rows.push(['週次', '原本純蜘蛛人現金水位 (元)', '導入阿利亞 80% 基準現金水位 (元)', '現金水位差額 (元)']);
+      for (let w = 0; w < s.tradCashArr.length; w++) {
+        const tVal = Math.round(s.tradCashArr[w]);
+        const cVal = Math.round(s.collabCashArr[w]);
+        rows.push([`第 ${w} 週`, tVal, cVal, cVal - tVal]);
+      }
+    } else {
+      rows.push(['週次', '公司現況現金水位 (元)']);
+      for (let w = 0; w < s.tradCashArr.length; w++) {
+        rows.push([`第 ${w} 週`, Math.round(s.tradCashArr[w])]);
+      }
+    }
+
+    const csvContent = '\uFEFF' + rows.map(r => r.map(esc).join(',')).join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${s.compName}_公司財務與協作效益報表_${s.todayStr}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('btnAreaFacades').addEventListener('click', function() { setAreaMode('facades'); });
+    document.getElementById('btnAreaDirect').addEventListener('click', function() { setAreaMode('direct'); });
+    document.getElementById('btnToggleAliyah').addEventListener('click', toggleCollab);
+
+    document.getElementById('btnExportPDF').addEventListener('click', downloadDirectPDF);
+    document.getElementById('btnExportCSV').addEventListener('click', exportCSVReport);
+
+    document.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('input', function() { requestCalc(el); });
+      el.addEventListener('change', function() { requestCalc(el); });
+    });
+
+    runCloudCalc();
+  });
+</script>
+</body>
+</html>
